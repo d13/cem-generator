@@ -66,7 +66,11 @@ export interface CustomTagOptions {
 }
 
 export interface ModulePathResolverOptions {
-  /** Transform the source module path into the published runtime module path. */
+  /**
+   * Transform the source module path into the published runtime module path.
+   * `name` and `tagName` are undefined for a file without a tagged element, including a file that is
+   * only referenced, such as a mixin's module.
+   */
   modulePathTemplate?: (modulePath: string, name?: string, tagName?: string) => string;
   /** Add a separate module containing the custom-element definition export. */
   definitionPathTemplate?: (modulePath: string, name?: string, tagName?: string) => string;
@@ -368,6 +372,7 @@ function analyzeProgram(
     customJsDocTags: customJsDocTagsConfig,
     definitionPathTemplate: modulePathSkip ? undefined : definitionPathTemplate,
     excludedNames: new Set(modulePathExclude),
+    // Resolved on demand so `modulePathTemplate` runs only for referenced files, not every project file.
     resolveUnlistedModule: (sourcePath) =>
       projectFiles.has(sourcePath) ? resolveModulePath(sourcePath) : undefined,
   });

@@ -29,6 +29,9 @@ export type HeritageMatcher = (match: HeritageMatch) => boolean;
  * followed through its initializer. Type assertions and parentheses are ignored.
  * A cycle of classes extending each other stops at the first base it has already
  * seen.
+ *
+ * The walk is syntactic rather than based on `checker.getBaseTypes()` because
+ * matchers rely on the expression as written and its import-resolved symbol.
  */
 export function inheritsFrom(
   node: ts.ClassLikeDeclaration,

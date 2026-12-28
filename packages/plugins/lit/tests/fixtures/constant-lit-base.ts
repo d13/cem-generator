@@ -13,6 +13,7 @@ const SignalBase = withSignals(
 /** @tag constant-base-element */
 export class ConstantBaseElement extends SignalBase {}
 
+// Refers to itself to exercise the cycle guard in `inheritsFrom()`.
 const SelfReferencingBase: any = (SelfReferencingBase as any)!;
 
 /** @tag self-referencing-base-element */
