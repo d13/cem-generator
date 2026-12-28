@@ -81,7 +81,7 @@ events, slots, and deprecation status.
  * Use it to group related content into a single visual unit.
  *
  * @summary Styled container with header and footer slots.
- * @fires {CustomEvent<{ id: string }>} card-select - Fired when the card is clicked.
+ * @event {CustomEvent<{ id: string }>} card-select - Fired when the card is clicked.
  * @slot - Main body content.
  * @slot footer - Optional footer actions.
  * @deprecated Use `c-card-v2` instead.
@@ -182,12 +182,12 @@ this.dispatchEvent(new CustomEvent("select", { detail: { id: this.recipientName 
 ```
 
 This produces an event named `select` with a detail type of `{ id: string; }`.
-Add a class-level `@fires` or `@event` tag to describe the event or to give it a richer
+Add a class-level `@event` tag to describe the event or to give it a richer
 type:
 
 ```js
 /**
- * @fires {CustomEvent<{ id: string }>} select - Fired when a row is chosen.
+ * @event {CustomEvent<{ id: string }>} select - Fired when a row is chosen.
  */
 export default class RowList extends LightningElement {
   // ...

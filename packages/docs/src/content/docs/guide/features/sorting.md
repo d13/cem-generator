@@ -40,17 +40,8 @@ export class MyComponent extends HTMLElement {
 
 ## CLI
 
-```bash
-# Sorting enabled by default
-cem generate
-
-# Disable sorting
-cem generate --no-sort
-
-# Deprecated items are moved to the end of each list by default.
-# Set deprecatedLast: false in the config file to keep them in alphabetical order.
-cem generate --deprecated-last
-```
+Sorting is on by default. Use `--no-sort` to disable it, and see the
+[CLI options](/guide/cli/#options) for `--deprecated-last`.
 
 ## What gets sorted
 

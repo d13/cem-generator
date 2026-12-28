@@ -152,23 +152,12 @@ interface MessageProps {
 register(MessageCard, "message-card", ["message", "expanded"]);
 ```
 
-The example documents the following manifest APIs:
+Preact-specific sources:
 
-| Source                             | Manifest API                                      |
-| ---------------------------------- | ------------------------------------------------- |
-| Function comment                   | `description`, `summary`, `tagName`, `deprecated` |
-| Props interface and property JSDoc | `members` and `attributes`                        |
-| `@event` / `@fires`                | `events`                                          |
-| `@slot`                            | `slots`                                           |
-| `@csspart`                         | `cssParts`                                        |
-| `@cssprop`                         | `cssProperties`                                   |
-| `@cssState`                        | `cssStates`                                       |
+- The props interface and property JSDoc feed `members` and `attributes`. Function props are the source of truth for member types.
+- The attribute list passed as the third argument to `register()` controls which props become manifest attributes.
 
-Preact function props are the source of truth for member types. The attribute
-list passed as the third argument to `register()` controls which props become
-manifest attributes. Use `@default`, `@deprecated`, or `@internal` in the
-relevant JSDoc comments when needed. See
-[Documenting Components](/guide/documenting/) for the complete tag reference.
+The remaining APIs follow the [standard manifest mapping](/plugins/#standard-manifest-mapping).
 
 ## Registration Arguments
 

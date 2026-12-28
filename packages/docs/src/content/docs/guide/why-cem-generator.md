@@ -3,7 +3,7 @@ title: Why cem-generator?
 description: What cem-generator does, why it helps, and how to get started.
 ---
 
-`cem-generator` generates a **Custom Elements Manifest (CEM)** — a machine-readable JSON file describing your custom elements. This manifest powers documentation sites, IDE autocomplete, and tooling across the web components ecosystem.
+`cem-generator` generates the **Custom Elements Manifest (CEM)** for your components. For why a manifest is worth shipping, see [Why Ship a CEM?](/guide/why-ship-a-cem/).
 
 ## Core Features
 

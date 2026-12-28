@@ -9,25 +9,16 @@ It makes component-library development easier by automating the metadata work th
 
 You can start with the interactive CLI, use the programmatic API, or extend detection with framework plugins. JavaScript and TypeScript projects are supported.
 
-## Quick Setup
+## Get started
 
-Initialize a project interactively. The CLI creates the generator configuration,
-asks which parser and integration plugins to use, and can install the selected
-packages:
+Set up a project interactively with the CLI:
 
 ```bash
 npx @wc-toolkit/cem-generator-cli init
 ```
 
-## Manual Install
-
-```bash
-npm install -D @wc-toolkit/cem-generator
-```
-
-## Usage
-
-Framework-specific detection is opt-in via plugins — see the [Plugins](/plugins/) docs.
+For the programmatic setup, framework plugins, and CLI options, see
+[Installation](/installation/) and the [CLI](/guide/cli/) guide.
 
 ## Demo
 
@@ -37,7 +28,7 @@ Given a vanilla component like this:
 /**
  * A simple toggle element.
  *
- * @fires my-toggle - Fired when the element is toggled.
+ * @event my-toggle - Fired when the element is toggled.
  */
 export class MyElement extends HTMLElement {
   static get observedAttributes() {
@@ -96,5 +87,5 @@ customElements.define("my-element", MyElement);
 Vanilla web components work out of the box — no plugin needed:
 
 - classes extending `HTMLElement`, including `observedAttributes`, members, and `customElements.define()` tag names,
-- events, slots, CSS properties and parts documented via JSDoc (`@fires`, `@slot`, `@cssprop`, `@csspart`, …),
+- events, slots, CSS properties and parts documented via JSDoc (`@event`/`@fires`, `@slot`, `@cssprop`, `@csspart`, …),
 - inherited APIs, resolved automatically through the superclass chain.

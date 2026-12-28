@@ -77,9 +77,9 @@ emits for that declaration or member, such as `name` or `description`. A
 
 ## What's excluded from `customJsDocTags`
 
-These tags already map to dedicated manifest fields and are not emitted as custom metadata:
-
-`@description`, `@summary`, `@deprecated`, `@default`, `@internal`, `@ignore`, `@reflect`, `@attr`, `@attribute`, `@prop`, `@property`, `@slot`, `@cssprop`, `@cssproperty`, `@part`, `@csspart`, `@cssState`, `@fires`, `@event`, `@tag`, `@tagname`, and all `@omit` variants.
+Tags covered by the built-in reference in [Documenting Components](/guide/documenting/)
+already map to dedicated manifest fields and are not emitted as custom metadata.
+This includes all `@omit` variants.
 
 ## Mapping And Arrays
 

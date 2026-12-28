@@ -60,25 +60,40 @@ options mention the same kind.
 
 Omissions apply to inherited items only.
 
-- JSDoc class tags parsed into `omitInherited`:
-  - `@omit`
-  - `@omit-method`
-  - `@omit-attr` / `@omit-attribute`
-  - `@omit-event`
-  - `@omit-cssprop` / `@omit-cssproperty`
-  - `@omit-part` / `@omit-csspart`
-  - `@omit-cssstate`
-  - `@omit-slot`
-- Pipeline options:
-  - `omitByKind`
-  - `omitByClassName`
-  - `metadataField`
+Put the omit tags on a **subclass** to exclude specific inherited APIs from its materialized output:
+
+```ts
+/**
+ * @omit-method baseMethod
+ * @omit-attribute base-count
+ * @omit-cssprop --base-token
+ * @omit-event base-event
+ */
+export class ChildCard extends MyCard {}
+```
+
+| Tag                                   | Omits                                |
+| ------------------------------------- | ------------------------------------ |
+| `@omit`                               | Inherited `members` and `attributes` |
+| `@omit-method`                        | Inherited members (methods)          |
+| `@omit-attribute` / `@omit-attr`      | Inherited attributes                 |
+| `@omit-cssprop` / `@omit-cssproperty` | Inherited CSS custom properties      |
+| `@omit-part` / `@omit-csspart`        | Inherited CSS shadow parts           |
+| `@omit-cssState` / `@omit-cssstate`   | Inherited CSS custom states          |
+| `@omit-event`                         | Inherited events                     |
+| `@omit-slot`                          | Inherited slots                      |
 
 The shorthand `@omit` applies to both `members` and `attributes`. Omission
 names are matched exactly, whitespace is trimmed, and an item declared directly
 on the subclass is never removed by an omission rule. Omission configuration
 is combined from the global kind map, the class-name map, and the declaration's
 metadata field.
+
+Pipeline options that set omissions outside JSDoc:
+
+- `omitByKind`
+- `omitByClassName`
+- `metadataField`
 
 For example:
 

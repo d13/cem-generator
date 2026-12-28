@@ -51,23 +51,13 @@ export class StatusIndicator extends FASTElement {
 }
 ```
 
-The example documents the following manifest APIs:
+FAST-specific sources:
 
-| Source                                         | Manifest API                                      |
-| ---------------------------------------------- | ------------------------------------------------- |
-| Class comment                                  | `description`, `summary`, `tagName`, `deprecated` |
-| `@attr` and field JSDoc                        | `members` and `attributes`                        |
-| Method JSDoc and signature                     | Member description, parameters, return type       |
-| `$emit("name", detail)` or `@event` / `@fires` | `events`                                          |
-| `@slot`                                        | `slots`                                           |
-| `@csspart`                                     | `cssParts`                                        |
-| `@cssprop`                                     | `cssProperties`                                   |
-| `@cssState`                                    | `cssStates`                                       |
+- `@attr` decorators and field JSDoc feed `members` and `attributes`.
+- Literal `$emit("name", detail)` calls are inferred as `events` automatically; use `@event` for dynamic event names.
 
-Use `@default`, `@attr`, `@reflect`, `@deprecated`, or `@internal` to refine
-member metadata. Literal `$emit` calls are inferred automatically; use
-`@event` or `@fires` for dynamic event names. See
-[Documenting Components](/guide/documenting/) for all supported tags.
+The remaining APIs follow the [standard manifest mapping](/plugins/#standard-manifest-mapping).
+Use `@attr` to refine attribute metadata.
 
 FAST's `mode: "boolean"` option does not need special CEM metadata. The field type remains the source of truth:
 
@@ -92,7 +82,7 @@ activate() {
 
 This produces an event named `button-activated` with a detail type of
 `{ source: this; }`. Dynamic event names cannot be determined statically and
-are not auto-documented; use `@event` or `@fires` JSDoc when needed.
+are not auto-documented; use `@event` JSDoc when needed.
 
 ## Automatic API Discovery
 

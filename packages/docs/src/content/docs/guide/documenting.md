@@ -29,28 +29,7 @@ export class MyCard extends HTMLElement {
 
 ### Omitting inherited APIs
 
-Put the omit tags on a **subclass** to exclude specific inherited APIs from its materialized output:
-
-```ts
-/**
- * @omit-method baseMethod
- * @omit-attribute base-count
- * @omit-cssprop --base-token
- * @omit-event base-event
- */
-export class ChildCard extends MyCard {}
-```
-
-| Tag                                   | Omits                                |
-| ------------------------------------- | ------------------------------------ |
-| `@omit`                               | Inherited `members` and `attributes` |
-| `@omit-method`                        | Inherited members (methods)          |
-| `@omit-attribute` / `@omit-attr`      | Inherited attributes                 |
-| `@omit-cssprop` / `@omit-cssproperty` | Inherited CSS custom properties      |
-| `@omit-part` / `@omit-csspart`        | Inherited CSS shadow parts           |
-| `@omit-cssState` / `@omit-cssstate`   | Inherited CSS custom states          |
-| `@omit-event`                         | Inherited events                     |
-| `@omit-slot`                          | Inherited slots                      |
+To hide inherited APIs from a subclass, use the `@omit-*` class tags. See [Inheritance](/guide/features/inheritance/#omit-controls).
 
 ## Members (Fields & Methods)
 
@@ -132,7 +111,7 @@ Declare events with class-level `@fires` / `@event` tags on the component class:
 
 ```ts
 /**
- * @fires my-button-click - Fired when the button is clicked
+ * @event my-button-click - Fired when the button is clicked
  * @event {CustomEvent<{ value: string }>} my-button-value - Fired on value change
  */
 export class MyButton extends HTMLElement {
@@ -147,11 +126,9 @@ export class MyButton extends HTMLElement {
 | `@fires name`        | Same as `@event`                  |
 | `@fires {Type} name` | Same as `@event` with a type      |
 
-Core also detects statically named platform events dispatched with
-`dispatchEvent(new Event(...))` or `dispatchEvent(new CustomEvent(...))`.
-For `CustomEvent`, the generated event includes the statically inferred
-`detail` type when available. Use `@event` or `@fires` for dynamic event names
-or additional descriptions.
+Statically named events dispatched with `dispatchEvent` are detected
+automatically. See [Vanilla Detection](/guide/features/vanilla-detection/#automatic-events).
+Use `@event` or `@fires` for dynamic event names or additional descriptions.
 
 ## Slots
 
@@ -371,8 +348,8 @@ export class MyPanel extends HTMLElement {
  *
  * @summary Clickable button with variants and states.
  * @tag my-button
- * @fires click - Native click event
- * @fires my-button-press - Custom press event
+ * @event click - Native click event
+ * @event my-button-press - Custom press event
  * @cssprop --my-button-bg - Background color
  * @cssprop [--my-button-fg=white] - Text color
  * @csspart button - The native button element

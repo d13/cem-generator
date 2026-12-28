@@ -30,6 +30,10 @@ tests as the authority.
 - Do not edit generated output to fix a source behavior.
 - Update package or docs guidance only when the public behavior or workflow changes.
 
+## Documentation conventions
+
+- When documenting events in JSDoc, prefer `@event` over `@fires`. Use `@fires` only when matching existing code or a legacy example that already uses it.
+
 ## Validation
 
 Use the narrowest command that covers the change:

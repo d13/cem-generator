@@ -65,23 +65,14 @@ export class IconButton extends LitElement {
 }
 ```
 
-The example documents the following manifest APIs:
+Lit-specific sources:
 
-| Source                                 | Manifest API                                      |
-| -------------------------------------- | ------------------------------------------------- |
-| Class comment                          | `description`, `summary`, `tagName`, `deprecated` |
-| `@property` / `static properties`      | `members` and `attributes`                        |
-| Method JSDoc and signature             | Member description, parameters, return type       |
-| `@event` / `@fires` or static dispatch | `events`                                          |
-| `<slot>` or `@slot`                    | `slots`                                           |
-| `part="..."` or `@csspart`             | `cssParts`                                        |
-| `@cssprop` or `static styles`          | `cssProperties`                                   |
-| `@cssState`                            | `cssStates`                                       |
+- `@property` decorators and `static properties` feed `members` and `attributes`.
+- `static styles` feeds `cssProperties`.
 
 Document individual properties and methods immediately above their
-declarations. Use `@default`, `@attr`, `@reflect`, `@deprecated`, or
-`@internal` when the inferred metadata needs to be refined. See
-[Documenting Components](/guide/documenting/) for the complete tag reference.
+declarations. The remaining APIs follow the
+[standard manifest mapping](/plugins/#standard-manifest-mapping).
 
 ## Properties
 
