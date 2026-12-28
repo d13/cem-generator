@@ -15,7 +15,7 @@ CSS metadata is parsed with the core CSS parser, so `:host` declarations and
 | Custom elements       | `class extends HTMLElement` + `customElements.define()`, or FAST-style `Class.define({ name })` | `declarations[].tagName` |
 | Attributes            | `static observedAttributes`                                                                     | `attributes[]`           |
 | Properties & methods  | Class fields/methods                                                                            | `members[]`              |
-| Events                | `dispatchEvent(new Event/CustomEvent(...))` + `@fires` JSDoc tag                                | `events[]`               |
+| Events                | `dispatchEvent(new Event/CustomEvent(...))` + `@event`/`@fires` JSDoc tag                       | `events[]`               |
 | Slots                 | `<slot>` elements in template literals + `@slot` JSDoc tag                                      | `slots[]`                |
 | CSS custom properties | `:host` + `@property` in templates, `@cssprop` JSDoc tag                                        | `cssProperties[]`        |
 | CSS shadow parts      | `part="..."` in templates + `@csspart` JSDoc tag                                                | `cssParts[]`             |
@@ -53,7 +53,7 @@ left for JSDoc documentation with `@event` or `@fires`.
 /**
  * A simple toggle element.
  *
- * @fires my-toggle - Fired when the element is toggled.
+ * @event my-toggle - Fired when the element is toggled.
  */
 export class MyToggle extends HTMLElement {
   static get observedAttributes() {

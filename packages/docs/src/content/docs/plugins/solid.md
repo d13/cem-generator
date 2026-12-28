@@ -130,26 +130,12 @@ export const StatusIndicator = customElement(
 );
 ```
 
-### Manifest mapping
+### Solid-specific sources
 
-| Source                                                       | Manifest API                                      |
-| ------------------------------------------------------------ | ------------------------------------------------- |
-| Registration JSDoc                                           | `description`, `summary`, `tagName`, `deprecated` |
-| Default props and typed template props                       | `members` and `attributes`                        |
-| Prop JSDoc                                                   | Member and attribute descriptions                 |
-| Static `Event`/`CustomEvent` dispatch or `@event` / `@fires` | `events`                                          |
-| `<slot>` or `@slot`                                          | `slots`                                           |
-| `part="..."` or `@csspart`                                   | `cssParts`                                        |
-| Solid style template or `@cssprop`                           | `cssProperties`                                   |
-| `@cssState`                                                  | `cssStates`                                       |
+- Default props and typed template props feed `members` and `attributes`. Default props are the runtime public props recognized by Solid Element. The plugin maps `someProp` to the `some-prop` attribute and uses the template parameter type to discover additional typed props.
+- A Solid style template feeds `cssProperties`.
 
-Default props are the runtime public props recognized by Solid Element. The
-plugin maps `someProp` to the `some-prop` attribute and uses the template
-parameter type to discover additional typed props. Use `@default`,
-`@deprecated`, or `@internal` in JSDoc when inferred metadata needs refinement.
-
-See [Documenting Components](/guide/documenting/) for the complete JSDoc tag
-reference.
+The remaining APIs follow the [standard manifest mapping](/plugins/#standard-manifest-mapping).
 
 ## Usage
 

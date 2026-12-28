@@ -1,193 +1,182 @@
-# cem-gen (working prototype)
+# Custom Elements Manifest (CEM) Generator
 
-A lightweight, plugin-extensible Custom Elements Manifest generator — an
-alternative core to `@custom-elements-manifest/analyzer`, built around a
-handful of deliberate departures from it.
+`cem-generator` generates a [Custom Elements Manifest (CEM)](https://github.com/webcomponents/custom-elements-manifest) from your web component source. The manifest is a JSON description of your components' properties, attributes, events, slots, CSS custom properties, and shadow parts, and it is the input that documentation sites, editors, and framework tooling use to understand a component library.
 
-## Design decisions
+You write the component and its JSDoc once. `cem-generator` derives the manifest from that source, so the public API and its documentation stay in sync without a second file to maintain.
 
-- **Disjoint plugins by default, no dependency graph.** A `DetectorPlugin`
-  implements `shouldAnalyze(sourceText)` + `onFile(context)` and returns an
-  isolated fragment; core merges by class name. No shared mutable
-  `context` object, no plugin-to-plugin dependency declarations. This was
-  chosen over a wireit-style task graph specifically to avoid making every
-  plugin author reason about ordering/coupling for the sake of a minority
-  enrichment use case.
-- **A separate, additive-only `AnnotatorPlugin` hook** covers the
-  enrichment case instead: `afterManifest(manifest)` runs once, read-only,
-  after every detector has run, and may only add new fields — the pipeline
-  throws if an annotator tries to overwrite a field a detector already set.
-- **Vanilla `HTMLElement` detection is built into core, not a plugin.**
-  Every project has vanilla components even if it also uses a framework —
-  requiring an install for the baseline case added friction with no
-  payoff, so `generateCem` always runs it, prepended to whatever plugins
-  are supplied. Framework-specific detection (Lit, Stencil, ...) stays
-  plugin-based, since those genuinely are opt-in per project.
-- **One shared `ts.Program`** built from the project's own `tsconfig.json`
-  (respecting `paths`, `include`/`exclude`), reused across every plugin's
-  analysis for a run rather than each plugin/file constructing its own.
-- **`shouldAnalyze()` is a cheap text check**, not an AST check — it runs before a
-  file is even parsed for that plugin, so a project with several installed
-  framework plugins doesn't pay full traversal cost per plugin per file.
-- **Inheritance resolution is memoized recursion in `afterAllFiles`
-  timing, not a dependency graph.** See `packages/core-utils/src/inheritance.ts`
-  — a plugin records an unresolved `superclass` reference during `onFile`;
-  a shared utility resolves the chain once the full manifest exists,
-  correctly handling multi-level inheritance and throwing on circular
-  references.
-- **Shared logic (JSDoc extraction, inheritance resolution) lives in
-  `@wc-toolkit/cem-generator-utils`**, not duplicated per framework plugin — this was
-  a specific pain point in the original tool's built-in framework handlers.
-- **Library/framework support ships as separate packages**
-  (`@wc-toolkit/cem-generator-vanilla`, `@wc-toolkit/cem-generator-lit`, ...), not bundled into
-  core, so a project only installs what it needs.
+It is a stable, production-ready alternative to `@custom-elements-manifest/analyzer`, built around a plugin system for framework-specific detection.
 
-## What's implemented in this prototype
+## Why use it
 
-- `packages/core` — types, `ts.Program` construction, the pipeline
-  orchestrator (detector execution + merge + annotator pass), and
-  **built-in vanilla detection**: `class X extends HTMLElement`,
-  `observedAttributes` (both `static get` and `static` field forms),
-  `customElements.define()` tag-name mapping, public members, `@fires`
-  JSDoc events. Also includes **built-in CSS-only detection**: documented
-  custom-element selectors in `.css` files, including `:is()`/`:where()`/
-  `@scope` selectors, slots, attributes, and custom properties.
-- `packages/core-utils` — JSDoc extraction, inheritance resolution
-- `packages/bundler-plugin` — Vite/Rollup/Rolldown and Webpack integrations
-- `packages/plugins/lit` — an example framework plugin, kept as a
-  demonstration of the extension point.
-- `packages/plugins/fast` — detects FAST elements, attributes, members, and emitted events.
-- `packages/plugins/preact` — detects `preact-custom-element` registrations and
-  typed Preact component props.
-- `packages/plugins/stencil` — detects Stencil components, props, attributes, and events.
-- `packages/plugins/vue` — detects Vue custom elements, props, and emitted events.
-- `packages/plugins/solid` — detects `solid-element` registrations, props, slots, parts, and events.
-- `packages/plugins/lwc` — detects Lightning Web Components, `@api` members and attributes, dispatched events, and template slots.
-- `packages/plugins/svelte` — detects Svelte components compiled as custom
-  elements, including props, slots, parts, styles, and events.
-- `examples/` — fixture components and a runnable script showing vanilla
-  resolving with zero plugins passed, plus a framework plugin opted in
-  via `plugins: [myPlugin()]`
+### For component authors
 
-### Generation validation
+- **Write components, not metadata.** Properties, methods, attributes, events, and `customElements.define()` tag names are discovered from the code you already have.
+- **Document in place.** Standard JSDoc and CEM tags (`@event`, `@slot`, `@cssprop`, `@csspart`, `@attr`, and others) become manifest documentation next to the API they describe.
+- **Inheritance just works.** APIs inherited through multi-level superclass chains are included automatically. Use JSDoc omit tags to hide inherited members that are not part of a component's public surface.
+- **Catch mistakes before publishing.** Generation validates the manifest, so broken declaration references and invalid public type exposure fail the build instead of reaching your docs or consumers.
+- **Works with your existing TypeScript setup.** Your `tsconfig.json` (paths, `include`, `exclude`) is respected, so the generator sees your project the way the compiler does.
+- **Works with your framework.** Vanilla `HTMLElement` components need no plugin. Lit, FAST, Stencil, Preact, Vue, Solid, Svelte, LWC, and Effect UI components are supported through opt-in plugins, and CSS-only element stylesheets are supported too.
 
-Generation validates the assembled manifest before returning it. Invariants
-are enabled as errors by default and cover schema version, module paths, and
-declaration/export references. Exported-type validation is opt-in because
-imported types may be intentionally supplied by another package:
+### For consumers
+
+- **Accurate editor support.** Tools that read the manifest, such as IDE autocomplete and linters, can show the real attributes, properties, events, and slots of a component.
+- **Reliable documentation.** Docs generated from the manifest reflect the current code rather than a hand-written API page that drifted.
+- **Predictable output.** Deterministic sorting keeps manifests stable, so changes show up as clean, reviewable diffs.
+- **Typed integrations.** The manifest carries type information that downstream tools can use to generate framework wrappers and type definitions from one source of truth.
+
+## Quick start
+
+Requires Node.js 22.22.2, 24.15.0, or 26.0.0 or later.
+
+The fastest route is the interactive CLI, which creates a config file and can install the plugins you need:
+
+```sh
+npx @wc-toolkit/cem-generator-cli init
+cem generate
+```
+
+Or install the core package and use it programmatically:
+
+```sh
+npm install -D @wc-toolkit/cem-generator
+```
 
 ```ts
-generateCem({
-  validation: {
-    exportTypes: "error", // "off" | "warning" | "error"
-  },
+import { generateCem } from "@wc-toolkit/cem-generator";
+
+const manifest = generateCem();
+```
+
+Pass framework plugins to opt in to framework-specific detection:
+
+```ts
+import { generateCem } from "@wc-toolkit/cem-generator";
+import { litPlugin } from "@wc-toolkit/cem-generator-lit";
+
+const manifest = generateCem({
+  plugins: [litPlugin()],
 });
 ```
 
-The CLI equivalent is `cem generate --validate-exported-types error`. Warnings are
-reported without failing generation; errors throw `ManifestValidationError`
-and therefore also fail bundler builds.
+### Example
 
-### Inheritance documentation
+Given a vanilla component:
 
-Inheritance materialization is enabled by default and runs after the complete
-manifest has been assembled. It resolves `members`, `attributes`, CSS
-properties/parts/states, `slots`, and `events` across multi-level superclass
-chains. Inherited entries are marked with `inheritedFrom`; subclass declarations
-with the same name take precedence.
+```ts
+/**
+ * A simple toggle element.
+ *
+ * @event my-toggle - Fired when the element is toggled.
+ */
+export class MyElement extends HTMLElement {
+  static get observedAttributes() {
+    return ["disabled"];
+  }
 
-Use `inheritance: false` to disable it, or configure `include`/`ignore`, omit
-maps, and external manifest lookup through `InheritancePluginOptions`. See the
-[inheritance guide](packages/docs/src/content/docs/guide/inheritance.md) for
-JSDoc omission tags, output examples, circular-reference behavior, and external
-manifest requirements.
+  /** Whether the element is disabled. */
+  disabled = false;
 
-Run it:
+  /** Toggles the element and notifies listeners. */
+  toggle() {
+    this.dispatchEvent(new Event("my-toggle"));
+  }
+}
+customElements.define("my-element", MyElement);
+```
+
+`generateCem()` produces a declaration for it (trimmed):
+
+```json
+{
+  "kind": "class",
+  "customElement": true,
+  "name": "MyElement",
+  "description": "A simple toggle element.",
+  "tagName": "my-element",
+  "members": [
+    { "kind": "field", "name": "disabled", "type": { "text": "boolean" } },
+    { "kind": "method", "name": "toggle" }
+  ],
+  "attributes": [{ "name": "disabled" }],
+  "events": [{ "name": "my-toggle", "type": { "text": "Event" } }]
+}
+```
+
+## Integrations
+
+- **CLI** (`@wc-toolkit/cem-generator-cli`): `cem init` sets up a project, and `cem generate` writes the manifest. The default output is `./custom-elements.json`. See the [CLI reference](packages/cli/README.md).
+- **Build tools** (`@wc-toolkit/cem-generator-bundler`): Vite, Rollup, Rolldown, and Webpack plugins generate the manifest as part of your build.
+- **Programmatic API** (`@wc-toolkit/cem-generator`): call `generateCem()` from scripts or custom tooling.
+
+## Framework plugins
+
+Vanilla detection is always on. Add a plugin when your components are authored using a library or framework:
+
+| Framework | Package |
+| --- | --- |
+| Lit | `@wc-toolkit/cem-generator-lit` |
+| FAST | `@wc-toolkit/cem-generator-fast` |
+| Stencil | `@wc-toolkit/cem-generator-stencil` |
+| Preact | `@wc-toolkit/cem-generator-preact` |
+| Vue | `@wc-toolkit/cem-generator-vue` |
+| Solid | `@wc-toolkit/cem-generator-solid` |
+| Svelte | `@wc-toolkit/cem-generator-svelte` |
+| LWC | `@wc-toolkit/cem-generator-lwc` |
+| Effect UI | `@wc-toolkit/cem-generator-effect-ui` |
+
+Plugins are independent packages, so a project installs only what it uses.
+
+## Extending
+
+Custom detection is a first-class use case. The pipeline has two extension points:
+
+- **Detectors** run per file and return isolated fragments of the manifest. They do not depend on each other or share mutable state.
+- **Annotators** run once after the manifest is assembled and may only add fields. They are the place for cross-cutting enrichment.
+
+See the [plugin authoring guide](packages/docs/src/content/docs/plugins/creating-plugins.md) for the contracts and examples.
+
+## Documentation
+
+The full documentation site lives in `packages/docs`:
+
+- [Overview and installation](packages/docs/src/content/docs/index.md)
+- [Configuration](packages/docs/src/content/docs/guide/configuration.md)
+- [Bundler integrations](packages/docs/src/content/docs/guide/bundler.md)
+- [Programmatic API](packages/docs/src/content/docs/guide/programmatic-api.md)
+- [Inheritance](packages/docs/src/content/docs/guide/features/inheritance.md) and [validation](packages/docs/src/content/docs/guide/features/validation.md)
+- [Migrating from v1](packages/docs/src/content/docs/migration/v1.md)
+
+Architecture and lifecycle are described in [`docs/architecture.md`](docs/architecture.md).
+
+## Contributing
+
+This is a pnpm monorepo. Install and build from the root:
 
 ```sh
 pnpm install
 pnpm build
-pnpm example
 ```
 
-This writes a manifest file to `examples/custom-elements.json`.
-
-## CLI
-
-The CLI supports both interactive setup and direct generation:
+Run the narrowest test suite that covers your change:
 
 ```sh
-pnpm --filter @wc-toolkit/cem-generator-cli build
-cem init
-cem generate
-```
-
-`cem init` can create either a CLI or programmatic workflow, install selected
-plugins, and optionally add the generated manifest to `package.json` as the
-`customElements` property. `cem generate` writes to
-`./custom-elements.json` by default. Set `filePath` in
-`cem-generator.config.mjs`, or use `--output` for a one-off override:
-
-```js
-export default {
-  filePath: "./dist/custom-elements.json",
-};
-```
-
-See [`packages/cli/README.md`](packages/cli/README.md) for the complete CLI
-reference.
-
-## Documentation site
-
-This repo includes an Astro Starlight docs site in `packages/docs`.
-
-```sh
-pnpm docs:dev
+pnpm test:core
+pnpm test:cli
+pnpm test:bundler
+pnpm test:plugins
 pnpm docs:build
-pnpm docs:preview
 ```
 
-## Package demos
+Run `pnpm test` for changes that span packages. Generated output such as `custom-elements.json`, `dist/`, and `examples/` manifests should be regenerated, not edited by hand.
 
-Each package now has an independent `demo/` directory so behavior can be
-evaluated in isolation.
+Local demos:
 
-- Core demo (vanilla only): `pnpm demo:core`
-- Example framework plugin demo: `pnpm demo:lit`
-- Run all package demos: `pnpm demo:all`
+- `pnpm example` generates the manifest for the fixture components in `examples/`.
+- `pnpm demo:core` runs the vanilla-only demo; `pnpm demo:all` runs every package demo.
+- `pnpm docs:dev` starts the documentation site locally.
 
-Integration demo remains in `examples/` and runs with `pnpm example`.
+Each package has its own README and, where applicable, its own `AGENTS.md` with more specific rules.
 
-## Deliberately not in this prototype
+## License
 
-These were discussed and deferred, not forgotten:
-
-- **CEM analyzer plugin compat adapter** — feasible (see conversation), but
-  a v2 migration ramp, not a v1 dependency.
-- **Emitter plugins** (manifest → `custom-data.json`, `web-types.json`,
-  framework wrapper types) — a third plugin category, orthogonal to
-  detectors/annotators.
-- **Manifest diffing / breaking-change detection**, **monorepo manifest
-  merging**, **plugin testing utilities**, **schema validation + vendor
-  extension namespace**.
-- **Caching/incrementality** (`ts.createIncrementalProgram` / watch APIs) —
-  matters for real-scale watch-mode use, not needed to validate the plugin
-  contract itself.
-- **CSS parts/states inheritance** — deliberately NOT auto-resolved the
-  same way as members/attributes, since it isn't guaranteed by the
-  prototype chain the way real inheritance is (a subclass that overrides
-  `render()` may not actually retain a base class's parts). Left to
-  explicit JSDoc (`@part`, `@cssprop`) rather than inferred.
-
-## Known rough edges in this prototype specifically
-
-- Fragment merging in `pipeline.ts` is last-plugin-wins per top-level key
-  on conflict — fine for two non-overlapping plugins, but a real v1 needs
-  an explicit conflict policy (likely: throw, like the annotator does)
-  once more plugins are involved.
-- `plugin-vanilla`'s `customElements.define()` detection only handles
-  same-file registration; cross-file registration (a separate `index.js`
-  that imports and defines components) needs an `afterAllFiles`-level
-  pass, not per-file detection.
-- No incremental Program reuse yet — every run does a full `ts.Program`
-  construction and full traversal.
+MIT

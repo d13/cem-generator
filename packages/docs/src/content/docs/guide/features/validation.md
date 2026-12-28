@@ -22,20 +22,14 @@ const manifest = generateCem({
 });
 ```
 
-Each rule accepts one of three severity levels:
+Each rule accepts one of three severity levels. The defaults and the full option
+reference are in [Configuration](/guide/configuration/#validation).
 
 | Severity    | Behavior                                                      |
 | ----------- | ------------------------------------------------------------- |
 | `"off"`     | Do not run the rule.                                          |
 | `"warning"` | Report failures through `onWarning`, but return the manifest. |
 | `"error"`   | Throw `ManifestValidationError` and stop generation.          |
-
-The defaults are:
-
-| Rule          | Default   |
-| ------------- | --------- |
-| `invariants`  | `"error"` |
-| `exportTypes` | `"off"`   |
 
 Exported-type validation is opt-in because a component can intentionally use a
 type supplied by another package. Enable it once the package's public type

@@ -166,14 +166,14 @@ const SearchBox = defineCustomElement({
 });
 ```
 
-This creates event entries named `search` and `clear`. Add `@event` or
-`@fires` tags to the component comment when an event needs a description or a
+This creates event entries named `search` and `clear`. Add `@event`
+tags to the component comment when an event needs a description or a
 detail type:
 
 ```ts
 /**
  * @event {CustomEvent} search - A search was submitted.
- * @fires clear - The current query was cleared.
+ * @event clear - The current query was cleared.
  */
 const SearchBox = defineCustomElement({
   emits: ["search", "clear"],

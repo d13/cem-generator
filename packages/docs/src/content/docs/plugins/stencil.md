@@ -52,23 +52,13 @@ export class DetailsPanel {
 }
 ```
 
-The example documents the following manifest APIs:
+Stencil-specific sources:
 
-| Source                             | Manifest API                                |
-| ---------------------------------- | ------------------------------------------- |
-| Component comment and `@Component` | `description`, `summary`, `tagName`         |
-| `@Prop()` and property JSDoc       | `members` and `attributes`                  |
-| Method JSDoc and signature         | Member description, parameters, return type |
-| `@Event()` and `@event` / `@fires` | `events`                                    |
-| `@slot`                            | `slots`                                     |
-| `@csspart`                         | `cssParts`                                  |
-| `@cssprop`                         | `cssProperties`                             |
-| `@cssState`                        | `cssStates`                                 |
+- `@Component({ tag })` supplies the tag name.
+- `@Prop()` and property JSDoc feed `members` and `attributes`. Use `@Prop({ attribute: "...", reflect: true })` to document custom attribute names and reflection.
+- `@Event()` feeds `events`.
 
-Use `@Prop({ attribute: "...", reflect: true })` to document custom attribute
-names and reflection. Use `@default`, `@deprecated`, or `@internal` in JSDoc
-to refine the generated metadata. See
-[Documenting Components](/guide/documenting/) for the complete tag reference.
+The remaining APIs follow the [standard manifest mapping](/plugins/#standard-manifest-mapping).
 
 ## Automatic API Discovery
 
