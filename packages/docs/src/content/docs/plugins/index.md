@@ -49,15 +49,15 @@ depend directly on one another. Cross-plugin enrichment belongs in annotators.
 Framework plugins share the same mapping for standard JSDoc and CEM tags. Each
 framework page lists only the framework-specific sources that feed the manifest.
 
-| Source                                          | Manifest API                                      |
-| ----------------------------------------------- | ------------------------------------------------- |
-| Component comment                               | `description`, `summary`, `tagName`, `deprecated` |
-| Member JSDoc and signature                      | Member description, parameters, return type       |
-| `@event`, or statically dispatched events       | `events`                                          |
-| `@slot`, or a slot element in the template      | `slots`                                           |
-| `@csspart`, or a `part` attribute in the template | `cssParts`                                      |
-| `@cssprop`                                      | `cssProperties`                                   |
-| `@cssState`                                     | `cssStates`                                       |
+| Source                                            | Manifest API                                      |
+| ------------------------------------------------- | ------------------------------------------------- |
+| Component comment                                 | `description`, `summary`, `tagName`, `deprecated` |
+| Member JSDoc and signature                        | Member description, parameters, return type       |
+| `@event`, or statically dispatched events         | `events`                                          |
+| `@slot`, or a slot element in the template        | `slots`                                           |
+| `@csspart`, or a `part` attribute in the template | `cssParts`                                        |
+| `@cssprop`                                        | `cssProperties`                                   |
+| `@cssState`                                       | `cssStates`                                       |
 
 Use `@default`, `@reflect`, `@deprecated`, or `@internal` to refine member
 metadata. See [Documenting Components](/guide/documenting/) for the complete tag
